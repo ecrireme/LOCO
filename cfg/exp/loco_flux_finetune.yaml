@@ -1,0 +1,75 @@
+# @package _global_
+# Training: LoRA fine-tuning of FLUX.1-dev on illumination-augmented LOCO data mixed with auxiliary compositing datasets.
+# torchrun --nproc_per_node=<gpus> run.py -cn cfg/exp/loco_flux_finetune.yaml log.name=<run>
+
+defaults:
+  - /cfg/__init__
+  - /cfg/app/loco/flux@app
+  - /cfg/data/loco/test@data
+  - /cfg/data/loco/anyinsertion@data
+  - /cfg/data/loco/dreamfuse@data
+  - /cfg/data/loco/orida@data
+  - /cfg/data/loco/youtubevos@data
+  - /cfg/data/loco/youtubevis@data
+  - /cfg/data/loco/lvis@data
+  - /cfg/data/loco/openimages@data
+  - /cfg/data/loco/vipseg@data
+  - /cfg/data/loco/vitonhd@data
+  - /cfg/data/loco/fashiontryon@data
+  - /cfg/data/loco/uvo@data
+  - /cfg/data/loco/mose@data
+  - /cfg/data/loco/sam@data
+  - /cfg/data/loco/mvimagenet@data
+  - /cfg/data/zarr/basic@data
+  - /cfg/exp/paths
+
+system:
+  dask:
+    num_workers: 0
+  dataloader:
+    num_workers: 8
+    context: fork
+
+log:
+  project: loco
+
+app:
+  data_prob: [4, 1] # [LOCO (relit), other datasets]
+  train_batch_size: 32
+  accumulate_grad_batches: 2
+  batch_size: 16 # LOCO scenes per step (each yields 2 reference views x {original, relit})
+  num_training_steps: 20000
+
+  data_list:
+    [AnyInsertion, DreamFuse, ORIDa, OpenImages, LVIS, VitonHD, FashionTryon, YoutubeVIS, YoutubeVOS, VIPSeg, UVO, Mose, SAM, MVImageNet, LOCO]
+
+  prob_adjust_dict: # per-source sampling weight of the LOCO scenes (<data.root>/<name>)
+    loco: 1
+    mipnerf360: 1
+    tanksandtemples: 1
+    dl3dv: 1
+    uco3d: 1
+    loco2: 1
+
+  max_num_lightviews: 10
+
+  batch_example_prob:
+    [1, 0.25, 0.25, 0.0625, 0.25, 1, 0.0625, 0.25, 4, 1, 1, 0.0625, 1, 4, 0.0625, 1]
+  nearby_frame_range: 3
+
+  use_full_bg: False
+  bg_expand_min_scale: 1.1
+  bg_expand_max_scale: 10
+  full_bg_expand_min_scale: 3.0
+  full_bg_expand_max_scale: 6.0
+  crop_bg_dropout: 0.0
+  full_bg_dropout: 0.0
+
+  mode: cond_mask_concat_split
+  lora:
+    target_modules: [to_k, to_q, to_v, to_out.0, proj_out, ff.net.2, proj_mlp]
+
+  optimizer:
+    name: adam_w
+
+  pretrained_model: null # optional: a LOCO checkpoint to continue from (training starts from FLUX.1-dev otherwise)

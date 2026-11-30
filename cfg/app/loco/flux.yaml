@@ -1,0 +1,143 @@
+defaults:
+  - /cfg/app/__init__@_here_
+  - /cfg/app/loco/v0@_here_
+
+cls: Flux
+
+# ================================================
+# Training
+# ================================================
+
+# COMMON
+
+pretrained_model: null
+bg_color: 0 # 0 black, 255 white
+
+use_bfloat16: True
+
+train_batch_size: 1
+val_batch_size: 4
+val_batch_multiplier: 4
+use_full_bg: False
+
+optimizer:
+  name: adam_w
+
+  adam_w:
+    lr: 1e-4
+    weight_decay: 1e-4
+    eps: 1e-8
+
+clip_grad_norm: 1000
+num_training_steps: 20000
+checkpoints_total_limit: 5
+
+max_sequence_length: 256
+mix_attention_double: True
+mix_attention_single: True
+id_resolution: 1
+image_tags: [0, 1, 2, 3, 4] # ctar, ftar, ref, cbg, fbg
+mask_pos_affine: True
+
+accumulate_grad_batches: 2
+
+ref_dropout: 0
+
+num_steps: 28
+guidance_scale: 3.5
+
+lora:
+  enabled: True
+  rank: 16
+  alpha: ${.rank}
+  dropout: 0
+  bias: "none"
+  target_modules:
+    - "to_k"
+    - "to_q"
+    - "to_v"
+    - "to_out.0"
+    - "proj_out"
+    - "ff.net.2"
+    - "proj_mlp"
+
+data_list: # datasets mixed with the LOCO data; see app/loco/flux/flux.py:load_dataset
+  - AnyInsertion
+  - DreamFuse
+  - ORIDa
+  - OpenImages
+  - LVIS
+  - VitonHD
+  - FashionTryon
+  - YoutubeVIS
+  - YoutubeVOS
+  - VIPSeg
+  - UVO
+  - Mose
+  - SAM
+  - MVImageNet
+  - LOCO
+
+balanced_dataset: True # whether to balance the dataset by limiting the number of samples for each dataset. If False, use all samples from all datasets.
+
+# LOCO
+batch_example_prob:
+  # bg, obj
+  [
+    0.25, # org view 1, org view 1,
+    1.0, # org view 1, org view 2,
+    0.5, # org view 1, relight view 1,
+    0.5, # org view 1, relight view 2,
+    1.0, # org view 2, org view 1,
+    0.25, # org view 2, org view 2,
+    0.5, # org view 2, relight view 1,
+    0.5, # org view 2, relight view 2,
+
+    2.0, # relight view 1, org view 1,
+    2.0, # relight view 1, org view 2,
+    0.25, # relight view 1, relight view 1,
+    0.5, # relight view 1, relight view 2,
+    2.0, # relight view 2, org view 1,
+    2.0, # relight view 2, org view 2,
+    0.5, # relight view 2, relight view 1,
+    0.25, # relight view 2, relight view 2,
+  ]
+
+tr_bbox_hole: False # bbox hole for loco data
+data_prob: [4, 1] # re-light, original
+
+relight_loss_scale: 1.0 # 0.5?
+original_loss_scale: 1.0
+
+crop_bg_dropout: 0.0 # 0.2
+full_bg_dropout: 0.0 # 0.2
+
+mode: "cond_mask_concat_split"
+use_full_bg_ref_mask: True # False
+
+bg_loss_scale: 1.0
+main_loss_scale: 1.0
+
+# ================================================
+# Evaluation
+# ================================================
+collage_smoothing:
+  erosion:
+    kernel_size: 3
+  dilation:
+    kernel_size: 3
+  gaussian:
+    kernel_size: 5
+    sigma: null # auto: sigma = 0.3 * ((kernel_size - 1) * 0.5 - 1) + 0.8
+
+# save_grid: True
+# save_individual: True
+# save_collage: True
+save_attn_maps: False
+attn_map:
+  timesteps: [0, 50]
+  colormap: "viridis"
+  image_dims: [[32, 32], [16, 16]] # VAE latent, SigLIP projection
+
+logger_freq: 1000
+log_every_t: 1000

@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.ipynb_checkpoints/
+logs/
+wandb/
+*.ckpt
+*.safetensors
+.env
+benchmarks/laval/background/

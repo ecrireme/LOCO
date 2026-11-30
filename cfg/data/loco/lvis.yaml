@@ -1,0 +1,5 @@
+cls: null
+resize: null
+
+LVIS:
+  root: ??? # set in cfg/exp/paths.yaml

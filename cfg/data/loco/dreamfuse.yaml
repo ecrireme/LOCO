@@ -1,0 +1,5 @@
+cls: null
+resize: null
+
+DreamFuse:
+  root: ??? # set in cfg/exp/paths.yaml

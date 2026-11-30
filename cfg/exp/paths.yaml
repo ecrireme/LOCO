@@ -1,0 +1,35 @@
+# @package _global_
+# Fill in the dataset locations once; every cfg/exp/loco_flux_*.yaml includes this file.
+
+data:
+  root: ??? # processed LOCO training data (relit scenes), see README "Training data layout"
+  AnyInsertion:
+    root: ??? # AnyInsertion_V1/data  (contains train/{accessory,object,person})
+  ORIDa:
+    root: ??? # ORIDa_v1.0/train
+  DreamFuse:
+    root: ??? # DreamFuse80K
+  OpenImages:
+    root: ??? # open-images-v7/train/
+  LVIS:
+    root: ??? # LVIS/ (train2017 images + lvis_v1_train.json)
+  VitonHD:
+    root: ??? # VitonHD/train/cloth/
+  FashionTryon:
+    root: ??? # FashionTryon/train/
+  YoutubeVIS:
+    root: ??? # YoutubeVIS/train/
+  YoutubeVOS:
+    root: ??? # YoutubeVOS/train/
+  VIPSeg:
+    root: ??? # VIPSeg/VIPSeg_720P/
+  UVO:
+    root: ??? # UVO/ (VideoSparseSet/*.json + uvo_videos_sparse_frames/)
+  Mose:
+    root: ??? # MOSE/train/ (JPEGImages/ + Annotations/)
+  SAM:
+    root: ??? # SA-1B shards: <root>/<shard>/<id>.jpg + <id>.json
+  MVImageNet:
+    root: ??? # MVImageNet/ (image/<class>/<object>/images/ + mask/<class>/<object>/)
+  test_config:
+    path: ??? # validation / test set yaml (e.g. LOCO-bench/config.yaml)

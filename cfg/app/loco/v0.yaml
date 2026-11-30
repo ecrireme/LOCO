@@ -1,0 +1,150 @@
+defaults:
+  - /cfg/app/__init__@_here_
+
+cls: LOCO_V0
+
+# ---------------------------------------------
+# Training
+batch_size: 1
+preprocess_chunk_size: 1 # process N samples at a time in preprocess to save GPU memory (0 = all at once)
+epochs: 1
+bbox_jitter_ratio: 0.2
+
+erosion_kernel_size_max: 5
+
+# Color jitter shared by background & target (the reference foreground is left untouched),
+# so the model has to re-color the inserted object to match the scene tone.
+color_jitter:
+  prob: 0.0 # 0 disables
+  train_only: True # skip jitter when is_train=False (test / preview datasets)
+  brightness: 0.3
+  contrast: 0.3
+  saturation: 0.3
+  hue: 0.03 # must stay within [0, 0.5]
+
+prob_adjust_dict: # per-source sampling weight of the LOCO scenes (<data.root>/<name>)
+  loco: 1
+  mipnerf360: 1
+  tanksandtemples: 1
+  dl3dv: 1
+  uco3d: 1
+  loco2: 1
+
+bg_expand_min_scale: 1.1 # 1.3 ~ 3.0 # Background expansion scale. relative to objects size
+bg_expand_max_scale: 10
+
+full_bg_expand_min_scale: 3.0
+full_bg_expand_max_scale: 6.0
+
+test_bg_expand_scale: [1.5] # [1.5, 3.0, 4.5, 6.0, 7.5] # Use "null" instead of a list for random scale
+test_full_bg_expand_scale: [3.0]
+bg_margin: 10
+nearby_frame_range: 3 # second reference frame is chosen within ±N frames of the first
+exclude_self_light: False # exclude reference frame itself from light view candidates
+
+insertion_bbox_jitter:
+  trans_frac: [0.1, 0.1]
+  scale_delta: [-0.1, 0.1]
+
+# ---------------------------------------------
+# Re-lighting
+relight_batch: 2
+subview_batch: 2
+
+bg_intensity:
+  sep_prob: 0.05
+  range: [0.1, 1.0]
+  power: 0.8
+
+dimm_range:
+  default:
+    - [1e-2, 2e-1]
+    - [1e-2, 1e-1]
+    - [1e-2, 5e-2]
+    # - [1e-3, 1e-2]
+dimm_power: 1.0
+fallback_dimm_range: [0.2, 1.0]
+fallback_tone_jitter: 0.1 # per-channel RGB jitter range for subtle color tone shift in fallback
+
+intensity_range:
+  default:
+    - [2.0, 2.0]
+    - [1.0, 1.0]
+    - [0.5, 0.5]
+    # - [0.1, 1.0]
+intensity_normalization_prob: 0.5
+
+scale_range: [1.0, 1.0] # [-4.0, 4.0]
+scale_burn_thresh: 0.5 # skip scale if burn-in fraction exceeds this (0~1)
+
+light_intensity_quantile_range: [0.9, 1.0]
+intensity_cap_quantile: 0.8 # cap per-lightview intensity so this quantile of lit pixels stays <= 1.0
+# intensity_cap_orig_bright_thresh: 0.8 # exclude pixels already brighter than this in the original image from the cap computation
+invalid_normal_ratio_thresh: 0.2 # skip relighting if >30% of object bbox has normals facing away
+invalid_normal_ratio_thresh2: 0.1
+max_num_colors: 7
+max_saturation: 0.35
+vivid_color_prob: 0.05 # probability of sampling vivid (high saturation) color for large lights
+vivid_color_prob_small: 0.3 # probability of vivid color for non-large (mixed/small) lights
+vivid_saturation_range: [0.5, 1.0] # saturation range for vivid colors
+
+max_lights: 10
+max_num_lightviews: 10 # candidate light frames per reference frame, applied sequentially
+# min_num_lightviews: 5
+
+# lightviews_prob: 0 # 0.3 (higher value means less light views are preferred)
+
+lightview_sort_prob: 0.0
+
+object_intensity_min: 0.3
+
+view_sims: False
+view_sims_power: [0.1, 5.0] # (higher values mean more emphasis on view similarity when sampling light views) (stage_a: 5.0)
+
+light_mask_size: 100 # (per-view lighting initial mask size)
+light_canvas_size: 384 # (per-view lighting canvas size)
+# small_light_max_size: 1.5
+
+soft_mask: # radial fade of each beam mask: where it starts (fraction of the beam radius) and how steep it is
+  start_ratio_range: [0.0, 0.3]
+  power_range: [1, 3]
+
+light_block:
+  prob: 0.01
+  stripe_range: [30, 80]
+
+light_objcenter_pos_buff: 0.5 # 1.1 # (Buffer distance from the object center to allow weak lighting)
+light_objcenter_ignore_prob: 0.5 # 0.01 # (Probability of ignoring lightings near the object center)
+
+visibility_mask_thresh: 1
+visibility_mask_kernel_size: 3 # kernel size for opening (erosion+dilation) on visibility mask; 0 = disabled
+min_light_area: 0.05 # (Minimum fraction of image area that must be lit for a light to be considered valid)
+min_light_area_small: 0.001 # min_light_area for non-large lighting modes (mode != 0)
+hint_area_thresh: 0.1 # 0.4 # (Valid lighting with larger hint area)
+hint_area_max_thresh: 1e3 # 2.0
+# hint_area_valid_thresh: 0.001
+overlap_area_thresh: 1e-5 # 0.1 # (Valid lighting with less overlap area)
+adjust_area_thresh: 0 # (Pass any lighting with some probability)
+num_visible_lights: 1
+obj_affective_light_intensity_thresh: 1e-2
+obj_affective_light_area_thresh: 5e-2
+# obj_affective_light_last_n: 1e3
+non_obj_light_prob: 0.2 # probability of allowing lights that don't illuminate the object (but do illuminate the scene)
+non_obj_light_area_thresh: 0.05 # minimum fraction of image area that must be lit for non-object lights
+mask_min_thresh: 0.15
+mask_erosion_kernel_size: 3
+mask_erosion_iters: 2 # number of erosion iterations to denoise is_safe masks
+
+lighting_mode_prob: [4.0, 2.0, 1.0] # relative weights of the large, mixed and small lighting modes
+large_light_size_min_frac: 1.0 # 0.8
+small_light_bias: 8.0 # >1 biases small lights toward larger size (power applied to uniform [0,1])
+
+dist_atten:
+  prob: [1.0, 1.0, 1.0] # (Probability of using distance attenuation for lighting)
+  std_quantile: 0.8
+  median_quantile: 0.2
+  gamma_range: [2.0, 10.0] # exponent of the falloff 1/(1+(d/s)^gamma), sampled per reference frame: 2 = inverse-square-like, large = hard cutoff at radius s
+
+# ---------------------------------------------
+preview:
+  num_batches: 20 # batches relit and written as images by cfg/exp/loco_augment_preview.yaml

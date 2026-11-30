@@ -1,0 +1,5 @@
+cls: null
+resize: null
+
+FashionTryon:
+  root: ??? # set in cfg/exp/paths.yaml

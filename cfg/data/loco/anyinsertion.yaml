@@ -1,0 +1,6 @@
+cls: null
+resize: null
+
+AnyInsertion:
+  root: ??? # set in cfg/exp/paths.yaml
+  use_empty_bg_mask: false

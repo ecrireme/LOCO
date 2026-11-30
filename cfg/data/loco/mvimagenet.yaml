@@ -1,0 +1,6 @@
+cls: null
+resize: null
+
+MVImageNet:
+  root: ??? # set in cfg/exp/paths.yaml
+  txt: data/loco/training/lists/mvimgnet.txt # list of <class>/<object> ids used for training (relative to the repository root)

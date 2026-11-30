@@ -1,0 +1,54 @@
+# @package _global_
+
+defaults:
+  - __hydra__
+  - _self_
+
+# logging
+log:
+  root: ${hydra:runtime.cwd}/logs
+  project: debug
+  group: null
+  name: ${now:%y-%m-%d_%H-%M-%S_%f}
+  dir: null # Don't specify this value. This will be automatically filled.
+  ckpt:
+    dir: null # Don't specify this value. This will be automatically filled.
+  temp:
+    dir: null # Don't specify this value. This will be automatically filled.
+
+# wandb option
+wandb:
+  offline: ${system.debug}
+  entity: null
+
+# system settings
+system:
+  debug: false
+  seed: -1
+  device: cuda:0
+  dask:
+    scheduler: threads # sync, proc, threads
+    context: fork # fork, spawn, forkserver (Only works when scheduler is proc)
+    num_workers: 4
+  dataloader:
+    context: forkserver # fork, spawn, forkserver
+    num_workers: 8
+    prefetch_factor: 2
+  show_pbar: null
+  tqdm_iters: 10
+  disk_free_gb: 32
+
+# global variable
+global_step: 0
+
+app:
+  cls: ???
+  device: ${system.device}
+data:
+  cls: ???
+  device: ${system.device}
+  root: ???
+  resize: ???
+
+  min_image_height: 256 # Minimum height for images to be considered valid
+  min_image_width: 256 # Minimum width for images to be considered valid

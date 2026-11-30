@@ -1,0 +1,24 @@
+# @package _global_
+# Inference on a test yaml (e.g. LOCO-bench/config.yaml) with a trained checkpoint.
+# torchrun --nproc_per_node=1 --standalone run.py -cn cfg/exp/loco_flux_test.yaml \
+#     app.pretrained_model=<last.ckpt> data.test_config.path=<config.yaml> log.name=<run>
+# Composites are written to <log.root>/info/<log.project>/loco_flux_test/<log.name>/image/test/gs-000000/
+#   outer-bg-original-with-crop-pred_b-<index>.png : final composite at the background resolution
+#   crop-pred_b-<index>.png                          : 512x512 model output crop
+# where <index> is the position of the entry in the test yaml's `data` list.
+
+defaults:
+  - /cfg/exp/loco_flux_finetune
+
+wandb:
+  offline: True
+
+app:
+  phase: test
+  pretrained_model: null # REQUIRED: pass app.pretrained_model=<last.ckpt>; run.py refuses to start inference without it
+  use_full_bg: False # no full-background stream (same as training)
+  test_bg_expand_scale: [1.5]
+  test_full_bg_expand_scale: [3.0]
+  val_batch_size: 4
+  num_steps: 28
+  guidance_scale: 3.5

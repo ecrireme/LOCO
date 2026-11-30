@@ -1,0 +1,32 @@
+# @package _global_
+# Augmentation preview: relight a few batches of processed LOCO scenes and write the training pairs as images.
+# python run.py -cn cfg/exp/loco_augment_preview.yaml data.root=<processed scenes root> log.name=<run>
+# Images are written to <log.root>/info/<log.project>/loco_augment_preview/<log.name>/preview/org/
+#   reference/   input frames (image, depth, normal, ...)      mask/    object and insertion masks
+#   light/       sampled light views and shadow masks           objects/ scene / object ids per sample
+#   processed/   the augmented training pairs (bg, object, result, ...)
+#   relighted/, relighted_mask/, light_mask/   intermediate relighting outputs
+
+defaults:
+  - /cfg/__init__
+  - /cfg/app/loco/v0@app
+  - /cfg/data/zarr/basic@data
+  - /cfg/exp/paths
+
+wandb:
+  offline: True
+
+system:
+  dask:
+    num_workers: 0
+  dataloader:
+    num_workers: 0
+    context: fork
+
+log:
+  project: loco
+
+app:
+  batch_size: 1
+  preview:
+    num_batches: 20

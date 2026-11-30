@@ -1,0 +1,6 @@
+cls: null
+resize: null
+
+test_config:
+  path: ??? # yaml with `base_directory` and a `data` list (see LOCO-bench/config.yaml); set via CLI or cfg/exp/paths.yaml
+  background_bbox_hole: False
